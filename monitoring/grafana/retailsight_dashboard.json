@@ -1,0 +1,523 @@
+{
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": { "type": "grafana", "uid": "-- Grafana --" },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(120, 81, 169, 1)",
+        "name": "Annotations & Alerts",
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "liveNow": false,
+  "panels": [
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 0 },
+      "id": 100,
+      "title": "System Overview",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            { "options": { "0": { "color": "red", "text": "DOWN" }, "1": { "color": "green", "text": "UP" } }, "type": "value" }
+          ],
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "red", "value": null }, { "color": "green", "value": 1 }] }
+        }
+      },
+      "gridPos": { "h": 4, "w": 4, "x": 0, "y": 1 },
+      "id": 1,
+      "title": "Backend Availability",
+      "type": "stat",
+      "targets": [{ "expr": "retailsight_backend_health_status", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 5, "x": 4, "y": 1 },
+      "id": 2,
+      "title": "Total API Requests",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_http_requests_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 5, "x": 9, "y": 1 },
+      "id": 3,
+      "title": "AI Assistant Questions",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_ai_assistant_questions_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "decimals": 1, "unit": "reqpm" } },
+      "gridPos": { "h": 4, "w": 5, "x": 14, "y": 1 },
+      "id": 4,
+      "title": "Requests / Minute (1m)",
+      "type": "stat",
+      "targets": [{ "expr": "(sum(rate(retailsight_http_requests_total[1m])) or vector(0)) * 60", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              { "color": "green", "value": null },
+              { "color": "orange", "value": 0.02 },
+              { "color": "red", "value": 0.05 }
+            ]
+          }
+        }
+      },
+      "gridPos": { "h": 4, "w": 5, "x": 19, "y": 1 },
+      "id": 5,
+      "title": "HTTP Error Rate",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "(sum(retailsight_http_errors_total) or vector(0)) / clamp_min(sum(retailsight_http_requests_total) or vector(1), 1)",
+          "refId": "A"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 5 },
+      "id": 101,
+      "title": "1. API Requests",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "reqpm" } },
+      "gridPos": { "h": 7, "w": 16, "x": 0, "y": 6 },
+      "id": 10,
+      "title": "API Requests per Minute (Total vs AI Assistant vs Image/Video)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "(sum(rate(retailsight_http_requests_total[1m])) or vector(0)) * 60",
+          "legendFormat": "All HTTP req/min",
+          "refId": "A"
+        },
+        {
+          "expr": "(sum(rate(retailsight_ai_assistant_questions_total[1m])) or vector(0)) * 60",
+          "legendFormat": "AI Assistant Q/min",
+          "refId": "B"
+        },
+        {
+          "expr": "(sum(rate(retailsight_image_analysis_requests_total[1m])) or vector(0)) * 60",
+          "legendFormat": "Image/Video req/min",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 16, "y": 6 },
+      "id": 11,
+      "title": "Image & Video Analysis Requests",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "sum by (source_type) (retailsight_image_analysis_requests_total)",
+          "legendFormat": "{{source_type}}",
+          "refId": "A"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 13 },
+      "id": 102,
+      "title": "2. Response Time (Avg / P50 / P95 / P99)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 14 },
+      "id": 20,
+      "title": "API Response Time — Avg, P50, P95, P99",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(retailsight_http_request_duration_seconds_sum[5m])) / clamp_min(sum(rate(retailsight_http_request_duration_seconds_count[5m])), 0.0001)",
+          "legendFormat": "Average",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(retailsight_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P50",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(retailsight_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P95",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(retailsight_http_request_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P99",
+          "refId": "D"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 14 },
+      "id": 21,
+      "title": "AI Assistant & Image Analysis Latency (Avg / P95)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(retailsight_ai_assistant_response_duration_seconds_sum[5m])) / clamp_min(sum(rate(retailsight_ai_assistant_response_duration_seconds_count[5m])), 0.0001)",
+          "legendFormat": "AI Assistant Avg",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(retailsight_ai_assistant_response_duration_seconds_bucket[5m])) by (le))",
+          "legendFormat": "AI Assistant P95",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(retailsight_image_analysis_duration_seconds_bucket[5m])) by (le, source_type))",
+          "legendFormat": "CV {{source_type}} P95",
+          "refId": "C"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 22 },
+      "id": 103,
+      "title": "3. Error Rate (HTTP 4xx/5xx & AI/Groq Failures)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "color": { "mode": "thresholds" }, "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }, { "color": "orange", "value": 1 }, { "color": "red", "value": 10 }] } } },
+      "gridPos": { "h": 7, "w": 6, "x": 0, "y": 23 },
+      "id": 30,
+      "title": "Total Failed API Requests",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_http_errors_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 9, "x": 6, "y": 23 },
+      "id": 31,
+      "title": "HTTP 4xx vs 5xx Errors (Total)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "retailsight_http_errors_by_class_total{error_class=\"4xx\"} or vector(0)",
+          "legendFormat": "HTTP 4xx",
+          "refId": "A"
+        },
+        {
+          "expr": "retailsight_http_errors_by_class_total{error_class=\"5xx\"} or vector(0)",
+          "legendFormat": "HTTP 5xx",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 9, "x": 15, "y": 23 },
+      "id": 32,
+      "title": "AI Assistant, Groq & Image Analysis Failures",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (provider, stage) (retailsight_ai_assistant_errors_total)",
+          "legendFormat": "{{provider}} / {{stage}}",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (source_type) (retailsight_image_analysis_errors_total)",
+          "legendFormat": "CV {{source_type}}",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 30 },
+      "id": 104,
+      "title": "4. CPU Usage (Backend & Image/Video Analysis)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "max": 100, "min": 0, "unit": "percent" } },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 31 },
+      "id": 40,
+      "title": "Backend & Host CPU Utilization (%)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "retailsight_process_cpu_percent",
+          "legendFormat": "FastAPI Process CPU %",
+          "refId": "A"
+        },
+        {
+          "expr": "retailsight_system_cpu_percent",
+          "legendFormat": "System Total CPU %",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "percent" } },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 31 },
+      "id": 41,
+      "title": "CPU Load During Image / Video Analysis",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "retailsight_image_analysis_cpu_percent",
+          "legendFormat": "Last Analysis CPU %",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (source_type) (rate(retailsight_image_analysis_cpu_seconds_total[5m])) * 100",
+          "legendFormat": "{{source_type}} CPU sec/s × 100",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 38 },
+      "id": 105,
+      "title": "5. Memory Usage (Backend RAM)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "bytes" } },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 39 },
+      "id": 50,
+      "title": "Backend Process Memory (RSS / VMS)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "retailsight_process_memory_rss_bytes",
+          "legendFormat": "Backend RSS (RAM)",
+          "refId": "A"
+        },
+        {
+          "expr": "retailsight_process_memory_vms_bytes",
+          "legendFormat": "Backend VMS (Virtual)",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "max": 100, "min": 0, "unit": "percent" } },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 39 },
+      "id": 51,
+      "title": "Memory Utilization Over Time (%)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "retailsight_process_memory_percent",
+          "legendFormat": "Backend % of Host RAM",
+          "refId": "A"
+        },
+        {
+          "expr": "retailsight_system_memory_used_percent",
+          "legendFormat": "System RAM Used %",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 46 },
+      "id": 106,
+      "title": "6. RAG Performance (FAISS Retrieval Metrics)",
+      "type": "row"
+    },
+    {
+      "gridPos": { "h": 3, "w": 24, "x": 0, "y": 47 },
+      "id": 60,
+      "options": {
+        "content": "**Important Evaluation Note:** These panels measure **retrieval performance** (FAISS search latency, number of retrieved chunks, cosine/TF-IDF similarity scores, and retrieval failures). They do **NOT** measure factual answer quality, hallucination rate, or groundedness — those require separate human review or labeled RAG evaluation datasets.",
+        "mode": "markdown"
+      },
+      "title": "Retrieval Metrics vs. Answer Quality Evaluation",
+      "type": "text"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "fieldConfig": { "defaults": { "unit": "s" } },
+      "gridPos": { "h": 7, "w": 10, "x": 0, "y": 50 },
+      "id": 61,
+      "title": "FAISS Retrieval Latency (Avg / P50 / P95)",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(retailsight_faiss_retrieval_latency_seconds_sum[5m])) / clamp_min(sum(rate(retailsight_faiss_retrieval_latency_seconds_count[5m])), 0.0001)",
+          "legendFormat": "Average",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(retailsight_faiss_retrieval_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P50",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(retailsight_faiss_retrieval_latency_seconds_bucket[5m])) by (le))",
+          "legendFormat": "P95",
+          "refId": "C"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 8, "x": 10, "y": 50 },
+      "id": 62,
+      "title": "Retrieved Chunks & Similarity Score",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum(rate(retailsight_rag_retrieved_chunks_per_query_sum[5m])) / clamp_min(sum(rate(retailsight_rag_retrieved_chunks_per_query_count[5m])), 0.0001)",
+          "legendFormat": "Avg Chunks / Query",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(retailsight_rag_similarity_score_sum[5m])) / clamp_min(sum(rate(retailsight_rag_similarity_score_count[5m])), 0.0001)",
+          "legendFormat": "Avg Similarity Score",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 6, "x": 18, "y": 50 },
+      "id": 63,
+      "title": "Indexed Chunks & Failures",
+      "type": "stat",
+      "targets": [
+        {
+          "expr": "retailsight_rag_index_chunks or vector(0)",
+          "legendFormat": "Indexed Chunks",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(retailsight_rag_retrieval_failures_total) or vector(0)",
+          "legendFormat": "Retrieval Failures",
+          "refId": "B"
+        }
+      ]
+    },
+
+    {
+      "collapsed": false,
+      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 57 },
+      "id": 107,
+      "title": "7. LLM API Usage (Groq / Providers)",
+      "type": "row"
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 58 },
+      "id": 70,
+      "title": "Groq / LLM Input Tokens",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_llm_input_tokens_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 58 },
+      "id": 71,
+      "title": "Groq / LLM Output Tokens",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_llm_output_tokens_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 58 },
+      "id": 72,
+      "title": "Total LLM Tokens",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_llm_total_tokens_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "description": "Only non-zero when GROQ_INPUT_COST_PER_1M_USD and/or GROQ_OUTPUT_COST_PER_1M_USD are explicitly configured in .env.",
+      "fieldConfig": { "defaults": { "decimals": 6, "unit": "currencyUSD" } },
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 58 },
+      "id": 73,
+      "title": "Estimated API Cost (If Pricing Configured)",
+      "type": "stat",
+      "targets": [{ "expr": "sum(retailsight_llm_estimated_cost_usd_total) or vector(0)", "refId": "A" }]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 0, "y": 62 },
+      "id": 74,
+      "title": "LLM Token Usage by Model",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (provider, model) (retailsight_llm_input_tokens_total)",
+          "legendFormat": "{{provider}}/{{model}} input",
+          "refId": "A"
+        },
+        {
+          "expr": "sum by (provider, model) (retailsight_llm_output_tokens_total)",
+          "legendFormat": "{{provider}}/{{model}} output",
+          "refId": "B"
+        }
+      ]
+    },
+    {
+      "datasource": { "type": "prometheus", "uid": "prometheus" },
+      "gridPos": { "h": 7, "w": 12, "x": 12, "y": 62 },
+      "id": 75,
+      "title": "LLM Requests by Model & Status",
+      "type": "timeseries",
+      "targets": [
+        {
+          "expr": "sum by (provider, model, status) (retailsight_llm_requests_total)",
+          "legendFormat": "{{provider}}/{{model}} ({{status}})",
+          "refId": "A"
+        }
+      ]
+    }
+  ],
+  "refresh": "10s",
+  "schemaVersion": 39,
+  "style": "dark",
+  "tags": ["retailsight", "fastapi", "rag", "groq", "prometheus"],
+  "templating": { "list": [] },
+  "time": { "from": "now-1h", "to": "now" },
+  "title": "RetailSight AI – Backend, RAG & LLM Observability",
+  "uid": "retailsight-ai-observability",
+  "version": 2
+}

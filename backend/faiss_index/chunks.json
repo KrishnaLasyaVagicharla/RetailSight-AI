@@ -1,0 +1,548 @@
+[
+  {
+    "chunk_id": "guide:system:0",
+    "source_type": "guide",
+    "source_id": "system",
+    "label": "RetailSight System Overview",
+    "text": "RetailSight AI monitors retail shelves using YOLO/OpenCV detection, empty-space analysis, barcode/QR scanning, expiry monitoring, price verification, restocking recommendations, and PDF reporting."
+  },
+  {
+    "chunk_id": "store:1:0",
+    "source_type": "store",
+    "source_id": "1",
+    "label": "Store HYD-01",
+    "text": "Store 'RetailSight Flagship Mart' (Code: HYD-01) located in Hyderabad, Road No. 36, Jubilee Hills. Manager: Ananya Rao."
+  },
+  {
+    "chunk_id": "store:2:0",
+    "source_type": "store",
+    "source_id": "2",
+    "label": "Store BLR-02",
+    "text": "Store 'RetailSight Express Central' (Code: BLR-02) located in Bengaluru, 100 Feet Road, Indiranagar. Manager: Vikram Nair."
+  },
+  {
+    "chunk_id": "shelf:1:0",
+    "source_type": "shelf",
+    "source_id": "1",
+    "label": "Shelf A1-SNK",
+    "text": "Shelf 'Snacks & Biscuits Bay' (Code: A1-SNK) in RetailSight Flagship Mart, Aisle Aisle 1, Section Snacks. Capacity: 30. Current condition: Good."
+  },
+  {
+    "chunk_id": "shelf:2:0",
+    "source_type": "shelf",
+    "source_id": "2",
+    "label": "Shelf A2-DRY",
+    "text": "Shelf 'Dairy & Beverages Cooler' (Code: A2-DRY) in RetailSight Flagship Mart, Aisle Aisle 2, Section Dairy & Drinks. Capacity: 28. Current condition: Critical."
+  },
+  {
+    "chunk_id": "shelf:3:0",
+    "source_type": "shelf",
+    "source_id": "3",
+    "label": "Shelf A3-PCR",
+    "text": "Shelf 'Personal Care Rack' (Code: A3-PCR) in RetailSight Flagship Mart, Aisle Aisle 3, Section Personal Care. Capacity: 24. Current condition: Good."
+  },
+  {
+    "chunk_id": "shelf:4:0",
+    "source_type": "shelf",
+    "source_id": "4",
+    "label": "Shelf B1-PNT",
+    "text": "Shelf 'Breakfast & Cooking Essentials' (Code: B1-PNT) in RetailSight Express Central, Aisle Aisle 1, Section Pantry. Capacity: 32. Current condition: Needs Attention."
+  },
+  {
+    "chunk_id": "product:1:0",
+    "source_type": "product",
+    "source_id": "1",
+    "label": "Product RS-BIS-001",
+    "text": "Product 'Parle-G Gold Biscuits 200g' (SKU: RS-BIS-001, Brand: Parle, Category: Biscuits). Price: Rs. 25.00 per pack. Minimum stock threshold: 12. Classic glucose biscuits family pack."
+  },
+  {
+    "chunk_id": "product:2:0",
+    "source_type": "product",
+    "source_id": "2",
+    "label": "Product RS-BIS-002",
+    "text": "Product 'Britannia Good Day Butter 150g' (SKU: RS-BIS-002, Brand: Britannia, Category: Biscuits). Price: Rs. 35.00 per pack. Minimum stock threshold: 10. Rich butter cookies."
+  },
+  {
+    "chunk_id": "product:3:0",
+    "source_type": "product",
+    "source_id": "3",
+    "label": "Product RS-MLK-001",
+    "text": "Product 'Amul Taaza Toned Milk 500ml' (SKU: RS-MLK-001, Brand: Amul, Category: Dairy). Price: Rs. 28.00 per packet. Minimum stock threshold: 15. Fresh pasteurized toned milk."
+  },
+  {
+    "chunk_id": "product:4:0",
+    "source_type": "product",
+    "source_id": "4",
+    "label": "Product RS-JUC-001",
+    "text": "Product 'Real Mixed Fruit Juice 1L' (SKU: RS-JUC-001, Brand: Dabur, Category: Beverages). Price: Rs. 120.00 per carton. Minimum stock threshold: 8. 100% fruit juice tetra pack."
+  },
+  {
+    "chunk_id": "product:5:0",
+    "source_type": "product",
+    "source_id": "5",
+    "label": "Product RS-SDR-001",
+    "text": "Product 'Coca-Cola Original 750ml' (SKU: RS-SDR-001, Brand: Coca-Cola, Category: Beverages). Price: Rs. 45.00 per bottle. Minimum stock threshold: 14. Carbonated soft drink PET bottle."
+  },
+  {
+    "chunk_id": "product:6:0",
+    "source_type": "product",
+    "source_id": "6",
+    "label": "Product RS-CHP-001",
+    "text": "Product 'Lay's Classic Salted 90g' (SKU: RS-CHP-001, Brand: PepsiCo, Category: Snacks). Price: Rs. 30.00 per pack. Minimum stock threshold: 12. Crispy salted potato chips."
+  },
+  {
+    "chunk_id": "product:7:0",
+    "source_type": "product",
+    "source_id": "7",
+    "label": "Product RS-CER-001",
+    "text": "Product 'Kellogg's Corn Flakes 475g' (SKU: RS-CER-001, Brand: Kellogg's, Category: Breakfast). Price: Rs. 210.00 per box. Minimum stock threshold: 6. Original toasted corn flakes."
+  },
+  {
+    "chunk_id": "product:8:0",
+    "source_type": "product",
+    "source_id": "8",
+    "label": "Product RS-SHM-001",
+    "text": "Product 'Dove Daily Shine Shampoo 340ml' (SKU: RS-SHM-001, Brand: HUL, Category: Personal Care). Price: Rs. 295.00 per bottle. Minimum stock threshold: 6. Nourishing daily shampoo."
+  },
+  {
+    "chunk_id": "product:9:0",
+    "source_type": "product",
+    "source_id": "9",
+    "label": "Product RS-SOP-001",
+    "text": "Product 'Dettol Original Bath Soap 125g' (SKU: RS-SOP-001, Brand: Reckitt, Category: Personal Care). Price: Rs. 42.00 per bar. Minimum stock threshold: 15. Antibacterial bar soap."
+  },
+  {
+    "chunk_id": "product:10:0",
+    "source_type": "product",
+    "source_id": "10",
+    "label": "Product RS-TPT-001",
+    "text": "Product 'Colgate Strong Teeth 200g' (SKU: RS-TPT-001, Brand: Colgate, Category: Personal Care). Price: Rs. 115.00 per tube. Minimum stock threshold: 10. Fluoride toothpaste."
+  },
+  {
+    "chunk_id": "product:11:0",
+    "source_type": "product",
+    "source_id": "11",
+    "label": "Product RS-OIL-001",
+    "text": "Product 'Fortune Sunlite Refined Oil 1L' (SKU: RS-OIL-001, Brand: Adani Wilmar, Category: Cooking Essentials). Price: Rs. 148.00 per pouch. Minimum stock threshold: 10. Sunflower cooking oil pouch."
+  },
+  {
+    "chunk_id": "product:12:0",
+    "source_type": "product",
+    "source_id": "12",
+    "label": "Product RS-TEA-001",
+    "text": "Product 'Tata Tea Gold 500g' (SKU: RS-TEA-001, Brand: Tata, Category: Beverages). Price: Rs. 265.00 per pack. Minimum stock threshold: 8. Premium Assam tea blend."
+  },
+  {
+    "chunk_id": "inventory:1:0",
+    "source_type": "inventory",
+    "source_id": "1",
+    "label": "Inventory RS-BIS-001",
+    "text": "Inventory for Parle-G Gold Biscuits 200g (SKU: RS-BIS-001) at RetailSight Flagship Mart, Shelf Snacks & Biscuits Bay: Warehouse registered quantity = 42, Visually estimated shelf quantity = 7, Minimum threshold = 12, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inventory:2:0",
+    "source_type": "inventory",
+    "source_id": "2",
+    "label": "Inventory RS-BIS-002",
+    "text": "Inventory for Britannia Good Day Butter 150g (SKU: RS-BIS-002) at RetailSight Flagship Mart, Shelf Snacks & Biscuits Bay: Warehouse registered quantity = 36, Visually estimated shelf quantity = 18, Minimum threshold = 10, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:3:0",
+    "source_type": "inventory",
+    "source_id": "3",
+    "label": "Inventory RS-CHP-001",
+    "text": "Inventory for Lay's Classic Salted 90g (SKU: RS-CHP-001) at RetailSight Flagship Mart, Shelf Snacks & Biscuits Bay: Warehouse registered quantity = 18, Visually estimated shelf quantity = 3, Minimum threshold = 12, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inventory:4:0",
+    "source_type": "inventory",
+    "source_id": "4",
+    "label": "Inventory RS-MLK-001",
+    "text": "Inventory for Amul Taaza Toned Milk 500ml (SKU: RS-MLK-001) at RetailSight Flagship Mart, Shelf Dairy & Beverages Cooler: Warehouse registered quantity = 12, Visually estimated shelf quantity = 0, Minimum threshold = 15, Status = Out of Stock."
+  },
+  {
+    "chunk_id": "inventory:5:0",
+    "source_type": "inventory",
+    "source_id": "5",
+    "label": "Inventory RS-JUC-001",
+    "text": "Inventory for Real Mixed Fruit Juice 1L (SKU: RS-JUC-001) at RetailSight Flagship Mart, Shelf Dairy & Beverages Cooler: Warehouse registered quantity = 24, Visually estimated shelf quantity = 5, Minimum threshold = 8, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inventory:6:0",
+    "source_type": "inventory",
+    "source_id": "6",
+    "label": "Inventory RS-SDR-001",
+    "text": "Inventory for Coca-Cola Original 750ml (SKU: RS-SDR-001) at RetailSight Flagship Mart, Shelf Dairy & Beverages Cooler: Warehouse registered quantity = 40, Visually estimated shelf quantity = 16, Minimum threshold = 14, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:7:0",
+    "source_type": "inventory",
+    "source_id": "7",
+    "label": "Inventory RS-SHM-001",
+    "text": "Inventory for Dove Daily Shine Shampoo 340ml (SKU: RS-SHM-001) at RetailSight Flagship Mart, Shelf Personal Care Rack: Warehouse registered quantity = 22, Visually estimated shelf quantity = 11, Minimum threshold = 6, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:8:0",
+    "source_type": "inventory",
+    "source_id": "8",
+    "label": "Inventory RS-SOP-001",
+    "text": "Inventory for Dettol Original Bath Soap 125g (SKU: RS-SOP-001) at RetailSight Flagship Mart, Shelf Personal Care Rack: Warehouse registered quantity = 50, Visually estimated shelf quantity = 24, Minimum threshold = 15, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:9:0",
+    "source_type": "inventory",
+    "source_id": "9",
+    "label": "Inventory RS-TPT-001",
+    "text": "Inventory for Colgate Strong Teeth 200g (SKU: RS-TPT-001) at RetailSight Flagship Mart, Shelf Personal Care Rack: Warehouse registered quantity = 30, Visually estimated shelf quantity = 14, Minimum threshold = 10, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:10:0",
+    "source_type": "inventory",
+    "source_id": "10",
+    "label": "Inventory RS-CER-001",
+    "text": "Inventory for Kellogg's Corn Flakes 475g (SKU: RS-CER-001) at RetailSight Express Central, Shelf Breakfast & Cooking Essentials: Warehouse registered quantity = 14, Visually estimated shelf quantity = 4, Minimum threshold = 6, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inventory:11:0",
+    "source_type": "inventory",
+    "source_id": "11",
+    "label": "Inventory RS-OIL-001",
+    "text": "Inventory for Fortune Sunlite Refined Oil 1L (SKU: RS-OIL-001) at RetailSight Express Central, Shelf Breakfast & Cooking Essentials: Warehouse registered quantity = 28, Visually estimated shelf quantity = 13, Minimum threshold = 10, Status = In Stock."
+  },
+  {
+    "chunk_id": "inventory:12:0",
+    "source_type": "inventory",
+    "source_id": "12",
+    "label": "Inventory RS-TEA-001",
+    "text": "Inventory for Tata Tea Gold 500g (SKU: RS-TEA-001) at RetailSight Express Central, Shelf Breakfast & Cooking Essentials: Warehouse registered quantity = 20, Visually estimated shelf quantity = 6, Minimum threshold = 8, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inventory:13:0",
+    "source_type": "inventory",
+    "source_id": "13",
+    "label": "Inventory PT-OAT-001",
+    "text": "Inventory for Pytest Oats 500g (SKU: PT-OAT-001) at RetailSight Flagship Mart, Shelf Snacks & Biscuits Bay: Warehouse registered quantity = 3, Visually estimated shelf quantity = 2, Minimum threshold = 10, Status = Low Stock."
+  },
+  {
+    "chunk_id": "inspection:12:0",
+    "source_type": "inspection",
+    "source_id": "12",
+    "label": "Inspection #12",
+    "text": "Shelf Inspection #12 on Snacks & Biscuits Bay: Condition = Good, Detected objects/regions = 0, Empty zones = 0, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 0 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 100%. Condition rated as Good."
+  },
+  {
+    "chunk_id": "inspection:11:0",
+    "source_type": "inspection",
+    "source_id": "11",
+    "label": "Inspection #11",
+    "text": "Shelf Inspection #11 on Snacks & Biscuits Bay: Condition = Needs Attention, Detected objects/regions = 0, Empty zones = 2, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 2 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 86%. Condition rated as Needs Attention."
+  },
+  {
+    "chunk_id": "inspection:10:0",
+    "source_type": "inspection",
+    "source_id": "10",
+    "label": "Inspection #10",
+    "text": "Shelf Inspection #10 on General Shelf: Condition = Critical, Detected objects/regions = 0, Empty zones = 15, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 15 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 0%. Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:9:0",
+    "source_type": "inspection",
+    "source_id": "9",
+    "label": "Inspection #9",
+    "text": "Shelf Inspection #9 on General Shelf: Condition = Critical, Detected objects/regions = 0, Empty zones = 15, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 15 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 0%. Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:8:0",
+    "source_type": "inspection",
+    "source_id": "8",
+    "label": "Inspection #8",
+    "text": "Shelf Inspection #8 on General Shelf: Condition = Critical, Detected objects/regions = 0, Empty zones = 12, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 12 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 20%. Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:7:0",
+    "source_type": "inspection",
+    "source_id": "7",
+    "label": "Inspection #7",
+    "text": "Shelf Inspection #7 on Snacks & Biscuits Bay: Condition = Critical, Detected objects/regions = 0, Empty zones = 14, Misplaced = 0, Engine = yolo_pretrained. Summary: [REAL CCTV: QA Snacks RTSP Test] Analyzed with Yolo Pretrained. Found 0 visible item region(s), 14 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 6%"
+  },
+  {
+    "chunk_id": "inspection:7:1",
+    "source_type": "inspection",
+    "source_id": "7",
+    "label": "Inspection #7",
+    "text": "Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:6:0",
+    "source_type": "inspection",
+    "source_id": "6",
+    "label": "Inspection #6",
+    "text": "Shelf Inspection #6 on Snacks & Biscuits Bay: Condition = Critical, Detected objects/regions = 0, Empty zones = 14, Misplaced = 0, Engine = yolo_pretrained. Summary: [REAL CCTV: QA Snacks RTSP Test] Analyzed with Yolo Pretrained. Found 0 visible item region(s), 14 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 6%"
+  },
+  {
+    "chunk_id": "inspection:6:1",
+    "source_type": "inspection",
+    "source_id": "6",
+    "label": "Inspection #6",
+    "text": "Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:5:0",
+    "source_type": "inspection",
+    "source_id": "5",
+    "label": "Inspection #5",
+    "text": "Shelf Inspection #5 on Snacks & Biscuits Bay: Condition = Critical, Detected objects/regions = 0, Empty zones = 6, Misplaced = 0, Engine = yolo_pretrained. Summary: [REAL CCTV: QA Snacks RTSP Test] Analyzed with Yolo Pretrained. Found 0 visible item region(s), 6 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 60%"
+  },
+  {
+    "chunk_id": "inspection:5:1",
+    "source_type": "inspection",
+    "source_id": "5",
+    "label": "Inspection #5",
+    "text": "Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:4:0",
+    "source_type": "inspection",
+    "source_id": "4",
+    "label": "Inspection #4",
+    "text": "Shelf Inspection #4 on General Shelf: Condition = Critical, Detected objects/regions = 0, Empty zones = 5, Misplaced = 0, Engine = yolo_pretrained. Summary: Analyzed with Yolo Pretrained. Found 0 visible item region(s), 5 potential empty shelf gap(s), 0 potentially misplaced item(s), rack organization score 100.0% (Aligned), and visual coverage of 66%. Condition rated as Critical."
+  },
+  {
+    "chunk_id": "inspection:3:0",
+    "source_type": "inspection",
+    "source_id": "3",
+    "label": "Inspection #3",
+    "text": "Shelf Inspection #3 [Seeded Demo] on Dairy & Beverages Cooler: Condition = Critical, Detected objects/regions = 10, Empty zones = 5, Misplaced = 0, Engine = demo_fixture. Summary: [SEEDED DEMO] Multiple empty cooler slots detected. Milk packets appear out of stock."
+  },
+  {
+    "chunk_id": "inspection:2:0",
+    "source_type": "inspection",
+    "source_id": "2",
+    "label": "Inspection #2",
+    "text": "Shelf Inspection #2 [Seeded Demo] on Snacks & Biscuits Bay: Condition = Needs Attention, Detected objects/regions = 12, Empty zones = 3, Misplaced = 1, Engine = demo_fixture. Summary: [SEEDED DEMO] Visible gaps increased in Middle row. Biscuits and chips require restocking."
+  },
+  {
+    "chunk_id": "inspection:1:0",
+    "source_type": "inspection",
+    "source_id": "1",
+    "label": "Inspection #1",
+    "text": "Shelf Inspection #1 [Seeded Demo] on Snacks & Biscuits Bay: Condition = Good, Detected objects/regions = 14, Empty zones = 1, Misplaced = 0, Engine = demo_fixture. Summary: [SEEDED DEMO] Baseline shelf state showing 14 occupied facings and 1 small gap."
+  },
+  {
+    "chunk_id": "alert:15:0",
+    "source_type": "alert",
+    "source_id": "15",
+    "label": "Alert #15",
+    "text": "Alert [HIGH | resolved] (damaged): [Manual Damage Report] Pytest dented tin. Reported manually by store personnel (no dedicated damage CV model configured)."
+  },
+  {
+    "chunk_id": "alert:14:0",
+    "source_type": "alert",
+    "source_id": "14",
+    "label": "Alert #14",
+    "text": "Alert [MEDIUM | pending] (price_mismatch): Price mismatch: Britannia Good Day Butter 150g. Catalog ₹35.00 vs shelf tag ₹49.00 (diff +14.00)."
+  },
+  {
+    "chunk_id": "alert:13:0",
+    "source_type": "alert",
+    "source_id": "13",
+    "label": "Alert #13",
+    "text": "Alert [HIGH | pending] (expiry): Near expiry: Parle-G Gold Biscuits 200g. Batch PT-B1 expires on 2027-01-02 (7 days)."
+  },
+  {
+    "chunk_id": "alert:12:0",
+    "source_type": "alert",
+    "source_id": "12",
+    "label": "Alert #12",
+    "text": "Alert [HIGH | pending] (low_stock): Low Stock: Pytest Oats 500g. Registered: 3, Visible Est: 2, Threshold: 10."
+  },
+  {
+    "chunk_id": "alert:11:0",
+    "source_type": "alert",
+    "source_id": "11",
+    "label": "Alert #11",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): Critical shelf gap detected on Shelf. 15 potential empty zone(s) detected with 0% coverage."
+  },
+  {
+    "chunk_id": "alert:10:0",
+    "source_type": "alert",
+    "source_id": "10",
+    "label": "Alert #10",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): Critical shelf gap detected on Shelf. 15 potential empty zone(s) detected with 0% coverage."
+  },
+  {
+    "chunk_id": "alert:9:0",
+    "source_type": "alert",
+    "source_id": "9",
+    "label": "Alert #9",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): Critical shelf gap detected on Shelf. 12 potential empty zone(s) detected with 20% coverage."
+  },
+  {
+    "chunk_id": "alert:8:0",
+    "source_type": "alert",
+    "source_id": "8",
+    "label": "Alert #8",
+    "text": "Alert [MEDIUM | pending] (arrangement_change): [REAL CCTV] Shelf arrangement change detected on QA Snacks RTSP Test. Visual layout shifted by 28.4% compared to the previous sampled frame. (Section: Snacks | Shelf: Snacks & Biscuits Bay | Rack: Rack 02 | Aisle: Aisle 03 | Category: Biscuits)"
+  },
+  {
+    "chunk_id": "alert:7:0",
+    "source_type": "alert",
+    "source_id": "7",
+    "label": "Alert #7",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): [REAL CCTV] Empty shelf gap(s) detected on QA Snacks RTSP Test. 6 potential empty zone(s); coverage 60%. (Section: Snacks | Shelf: Snacks & Biscuits Bay | Rack: Rack 02 | Aisle: Aisle 03 | Category: Biscuits)"
+  },
+  {
+    "chunk_id": "alert:6:0",
+    "source_type": "alert",
+    "source_id": "6",
+    "label": "Alert #6",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): Critical shelf gap detected on Shelf. 5 potential empty zone(s) detected with 66% coverage."
+  },
+  {
+    "chunk_id": "alert:5:0",
+    "source_type": "alert",
+    "source_id": "5",
+    "label": "Alert #5",
+    "text": "Alert [MEDIUM | pending] (price_mismatch): Price mismatch: Britannia Good Day Butter. Shelf tag ₹40.00 differs from catalog price ₹35.00."
+  },
+  {
+    "chunk_id": "alert:4:0",
+    "source_type": "alert",
+    "source_id": "4",
+    "label": "Alert #4",
+    "text": "Alert [HIGH | pending] (expiry): Near-expiry batch: Amul Taaza Milk. Batch AM-204 expires in 4 days."
+  },
+  {
+    "chunk_id": "alert:3:0",
+    "source_type": "alert",
+    "source_id": "3",
+    "label": "Alert #3",
+    "text": "Alert [MEDIUM | pending] (misplaced): Misplaced item review on A1-SNK. Lay's Classic Salted flagged for position verification."
+  },
+  {
+    "chunk_id": "alert:2:0",
+    "source_type": "alert",
+    "source_id": "2",
+    "label": "Alert #2",
+    "text": "Alert [HIGH | pending] (low_stock): Low stock: Parle-G Gold Biscuits 200g. Visible count ~7 is below threshold 12."
+  },
+  {
+    "chunk_id": "alert:1:0",
+    "source_type": "alert",
+    "source_id": "1",
+    "label": "Alert #1",
+    "text": "Alert [CRITICAL | pending] (empty_shelf): Milk packets out of stock on A2-DRY. Estimated visible quantity is 0 (minimum threshold: 15). Immediate replenishment needed."
+  },
+  {
+    "chunk_id": "restocking:1:0",
+    "source_type": "restocking",
+    "source_id": "1",
+    "label": "Restock Amul Taaza Toned Milk 500ml",
+    "text": "Restocking task (pending, Priority: High) for Amul Taaza Toned Milk 500ml: Visible qty = 0, Warehouse qty = 12, Suggested restock = +12. Reason: Out of stock visually on A2-DRY; pull all 12 warehouse units."
+  },
+  {
+    "chunk_id": "restocking:2:0",
+    "source_type": "restocking",
+    "source_id": "2",
+    "label": "Restock Parle-G Gold Biscuits 200g",
+    "text": "Restocking task (in_progress, Priority: High) for Parle-G Gold Biscuits 200g: Visible qty = 7, Warehouse qty = 42, Suggested restock = +17. Reason: Below threshold (7 < 12)."
+  },
+  {
+    "chunk_id": "restocking:3:0",
+    "source_type": "restocking",
+    "source_id": "3",
+    "label": "Restock Lay's Classic Salted 90g",
+    "text": "Restocking task (pending, Priority: Medium) for Lay's Classic Salted 90g: Visible qty = 3, Warehouse qty = 18, Suggested restock = +15. Reason: Low visible facings on snack bay."
+  },
+  {
+    "chunk_id": "restocking:4:0",
+    "source_type": "restocking",
+    "source_id": "4",
+    "label": "Restock Kellogg's Corn Flakes 475g",
+    "text": "Restocking task (pending, Priority: Medium) for Kellogg's Corn Flakes 475g: Visible qty = 4, Warehouse qty = 14, Suggested restock = +8. Reason: Approaching minimum threshold."
+  },
+  {
+    "chunk_id": "restocking:5:0",
+    "source_type": "restocking",
+    "source_id": "5",
+    "label": "Restock Pytest Oats 500g",
+    "text": "Restocking task (pending, Priority: Medium) for Pytest Oats 500g: Visible qty = 2, Warehouse qty = 3, Suggested restock = +18. Reason: Triggered by stock adjustment below configured minimum threshold."
+  },
+  {
+    "chunk_id": "restocking:6:0",
+    "source_type": "restocking",
+    "source_id": "6",
+    "label": "Restock Real Mixed Fruit Juice 1L",
+    "text": "Restocking task (pending, Priority: Medium) for Real Mixed Fruit Juice 1L: Visible qty = 5, Warehouse qty = 24, Suggested restock = +11. Reason: Visible qty (~5) below threshold (8)."
+  },
+  {
+    "chunk_id": "restocking:7:0",
+    "source_type": "restocking",
+    "source_id": "7",
+    "label": "Restock Tata Tea Gold 500g",
+    "text": "Restocking task (pending, Priority: Medium) for Tata Tea Gold 500g: Visible qty = 6, Warehouse qty = 20, Suggested restock = +10. Reason: Visible qty (~6) below threshold (8)."
+  },
+  {
+    "chunk_id": "expiry:1:0",
+    "source_type": "expiry",
+    "source_id": "1",
+    "label": "Expiry Amul Taaza Toned Milk 500ml",
+    "text": "Expiry record for Amul Taaza Toned Milk 500ml (Batch AM-204): Expiry date = 2026-12-30, Verification = pending."
+  },
+  {
+    "chunk_id": "expiry:2:0",
+    "source_type": "expiry",
+    "source_id": "2",
+    "label": "Expiry Real Mixed Fruit Juice 1L",
+    "text": "Expiry record for Real Mixed Fruit Juice 1L (Batch DB-881): Expiry date = 2027-01-13, Verification = verified."
+  },
+  {
+    "chunk_id": "expiry:3:0",
+    "source_type": "expiry",
+    "source_id": "3",
+    "label": "Expiry Parle-G Gold Biscuits 200g",
+    "text": "Expiry record for Parle-G Gold Biscuits 200g (Batch PG-112): Expiry date = 2026-12-23, Verification = pending. Flagged expired sample batch for disposal check"
+  },
+  {
+    "chunk_id": "expiry:4:0",
+    "source_type": "expiry",
+    "source_id": "4",
+    "label": "Expiry Kellogg's Corn Flakes 475g",
+    "text": "Expiry record for Kellogg's Corn Flakes 475g (Batch KL-509): Expiry date = 2027-04-25, Verification = verified."
+  },
+  {
+    "chunk_id": "expiry:5:0",
+    "source_type": "expiry",
+    "source_id": "5",
+    "label": "Expiry Parle-G Gold Biscuits 200g",
+    "text": "Expiry record for Parle-G Gold Biscuits 200g (Batch PT-B1): Expiry date = 2027-01-02, Verification = verified."
+  },
+  {
+    "chunk_id": "pricing:1:0",
+    "source_type": "pricing",
+    "source_id": "1",
+    "label": "Price Britannia Good Day Butter 150g",
+    "text": "Price verification for Britannia Good Day Butter 150g: Catalog price = Rs. 35.00, Shelf tag price = Rs. 40.00, Mismatch = True, Status = pending."
+  },
+  {
+    "chunk_id": "pricing:2:0",
+    "source_type": "pricing",
+    "source_id": "2",
+    "label": "Price Parle-G Gold Biscuits 200g",
+    "text": "Price verification for Parle-G Gold Biscuits 200g: Catalog price = Rs. 25.00, Shelf tag price = Rs. 25.00, Mismatch = False, Status = verified."
+  },
+  {
+    "chunk_id": "pricing:3:0",
+    "source_type": "pricing",
+    "source_id": "3",
+    "label": "Price Real Mixed Fruit Juice 1L",
+    "text": "Price verification for Real Mixed Fruit Juice 1L: Catalog price = Rs. 120.00, Shelf tag price = Rs. 110.00, Mismatch = True, Status = pending."
+  },
+  {
+    "chunk_id": "pricing:4:0",
+    "source_type": "pricing",
+    "source_id": "4",
+    "label": "Price Britannia Good Day Butter 150g",
+    "text": "Price verification for Britannia Good Day Butter 150g: Catalog price = Rs. 35.00, Shelf tag price = Rs. 49.00, Mismatch = True, Status = pending."
+  }
+]

@@ -1,0 +1,13 @@
+# Prometheus configuration for scraping RetailSight AI FastAPI metrics (local binary mode)
+global:
+  scrape_interval: 10s
+  evaluation_interval: 10s
+
+scrape_configs:
+  - job_name: "retailsight_fastapi"
+    metrics_path: "/metrics"
+    static_configs:
+      - targets: ["127.0.0.1:8000"]
+        labels:
+          service: "retailsight-ai-backend"
+          environment: "development"

@@ -1,0 +1,21 @@
+# Optional heavy AI / Computer Vision packages for enhanced detection & OCR.
+# Install these when running with GPU or sufficient disk/memory:
+#   pip install -r requirements-ai-optional.txt
+
+# YOLOv8 object detection (downloads yolov8n.pt on first use or uses custom weights)
+ultralytics>=8.3.0
+torchvision>=0.20.0
+
+# Zero-shot CLIP section classification
+transformers>=4.45.0
+
+# OCR engines (install either or both)
+easyocr>=1.7.1
+scikit-image>=0.24.0
+pytesseract>=0.3.13
+
+# Barcode / QR decoding (OpenCV already provides built-in QR & barcode detectors)
+pyzbar>=0.1.9
+
+# Sentence embeddings for semantic retrieval (optional)
+sentence-transformers>=3.0.0

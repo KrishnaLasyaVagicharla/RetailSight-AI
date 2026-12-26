@@ -1,0 +1,5 @@
+{
+  "engine": "tfidf_numpy_fallback",
+  "dim": 360,
+  "chunk_count": 78
+}

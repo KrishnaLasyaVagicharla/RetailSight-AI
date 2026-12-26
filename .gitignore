@@ -1,0 +1,59 @@
+﻿# Environment variables and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Databases and local data
+*.db
+*.sqlite
+*.sqlite3
+*.db-shm
+*.db-wal
+uploads/
+reports/generated/
+
+# AI models and generated indexes
+*.pt
+*.pth
+*.onnx
+*.safetensors
+*.faiss
+*.npy
+*.bin
+models/**
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+build/
+coverage/
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+.DS_Store
+Thumbs.db
+
+# IDE and editor files
+.vscode/
+.idea/
+
+# Monitoring generated data
+monitoring/data/
+prometheus-data/
+grafana-data/
+
+# TypeScript generated files
+*.tsbuildinfo

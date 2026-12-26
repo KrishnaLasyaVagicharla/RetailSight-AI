@@ -1,0 +1,118 @@
+# RetailSight AI — Smart Retail Shelf Monitoring and Product Recognition
+
+> **See. Detect. Analyze. Improve.**
+
+RetailSight AI is a full-stack multimodal Generative AI & computer vision web application designed to automate retail shelf inspections, product visibility monitoring, empty-space detection, inventory management, expiry/price verification, and intelligent restocking recommendations.
+
+---
+
+## Architecture
+
+- **Frontend:** React 18, TypeScript, Vite, Tailwind CSS v4, Recharts, Lucide React
+- **Backend:** FastAPI (Python 3.10+), Pydantic v2, SQLAlchemy 2.0, JWT + bcrypt auth
+- **Database:** SQLite (default local dev; easily switchable to PostgreSQL via `DATABASE_URL`)
+- **Computer Vision:** OpenCV (shelf gap detection, contour regions, before/after visual diffing, QR/barcode detection) + optional **YOLOv8** (`ultralytics`) with custom retail SKU weight support
+- **OCR:** EasyOCR / Tesseract OCR integration (optional) + regex date/price extractors + label comparison
+- **Multimodal VLM / LLM:** Google Gemini (`gemini-2.5-flash`), OpenAI (`gpt-4o-mini`), or local Ollama (`llava`) + transparent **Local Grounded Demo Mode** when no API key is configured
+- **PDF Reports:** ReportLab automated report generator with embedded shelf images and tables
+- **Voice & Multilingual:** Browser Web Speech API (STT/TTS) with English, Hindi (हिन्दी), and Telugu (తెలుగు)
+
+---
+
+## Project Structure
+
+```text
+RetailSight AI/
+├── backend/
+│   ├── app/
+│   │   ├── ai/            # YOLO/OpenCV detector, OCR, shelf diff, barcode, VLM/LLM
+│   │   ├── api/           # 17 modular REST API routers
+│   │   ├── database/      # Config, SQLAlchemy session, demo seed script
+│   │   ├── models/        # 17+ ORM tables (Users, Stores, Shelves, Products, etc.)
+│   │   ├── schemas/       # Pydantic request/response schemas
+│   │   ├── services/      # Analytics engine & ReportLab PDF generator
+│   │   └── utils/         # JWT/bcrypt security & validated file storage
+│   ├── uploads/           # Originals, annotated, crops, videos, diffs, references
+│   ├── reports/           # Generated PDF reports
+│   ├── main.py            # FastAPI entrypoint
+│   ├── requirements.txt
+│   └── requirements-ai-optional.txt
+├── frontend/
+│   └── src/
+│       ├── components/    # Reusable UI components
+│       ├── context/       # Auth context & session management
+│       ├── layouts/       # Responsive deep-navy SaaS dashboard layout
+│       ├── pages/         # All 16 full-featured dashboard pages
+│       ├── services/      # API client & authenticated PDF downloader
+│       └── types/
+├── models/                # Place custom trained YOLO .pt weights here
+└── .env.example
+```
+
+---
+
+## Quick Start (Local Development)
+
+### 1. Backend Setup
+
+```powershell
+# From the project root: c:\projects\RetailSight AI
+python -m venv backend\.venv
+backend\.venv\Scripts\python.exe -m pip install -r backend\requirements.txt
+
+# (Optional) Copy environment template to configure Gemini/OpenAI/YOLO/OCR
+copy .env.example .env
+
+# Start the FastAPI server (auto-creates tables & seeds demo data on first run)
+cd backend
+..\backend\.venv\Scripts\python.exe -m uvicorn main:app --reload --host 127.0.0.1 --port 8000
+```
+
+API documentation will be available at: `http://127.0.0.1:8000/docs`
+
+### 2. Frontend Setup
+
+```powershell
+# Open a second terminal in the project root
+npm --prefix frontend install
+npm --prefix frontend run dev
+```
+
+Open: `http://localhost:5173`
+
+### 3. Seeded Demo Accounts (Local Evaluation)
+
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| Administrator | `admin@retailsight.ai` | `Admin@123` |
+| Employee (Telugu default) | `employee@retailsight.ai` | `Staff@123` |
+| Employee (Hindi default) | `priya@retailsight.ai` | `Staff@123` |
+
+> Disable seeding by setting `SEED_DEMO_DATA=false` in `.env` to use the first-time administrator setup wizard instead.
+
+---
+
+## Features Requiring External Keys, Optional Packages, or Custom Models
+
+RetailSight AI is transparent about every AI capability and never fabricates detections or counts:
+
+| Feature | Default Out-of-the-Box Behavior | How to Enable Full Capability |
+| :--- | :--- | :--- |
+| **Branded SKU Object Detection** | OpenCV visual contour & empty-space gap detector (transparently labeled `opencv_fallback`) | `pip install -r backend\requirements-ai-optional.txt` and train custom retail SKU YOLO weights; set `YOLO_MODEL_PATH=../models/your_model.pt` |
+| **Automated OCR (Labels, Expiry, Prices)** | Regex extractors ready; reports `ocr_engine: unavailable` until engine is installed | Install `easyocr` (`pip install easyocr`) or Tesseract OCR (`pip install pytesseract` + binary) |
+| **Live Multimodal VLM Q&A** | Local Grounded Demo Mode (queries actual SQLite database records honestly in EN/HI/TE) | Set `GEMINI_API_KEY` (recommended), `OPENAI_API_KEY`, or `OLLAMA_BASE_URL` in `.env` |
+| **Damaged Packaging Detection** | Manual employee reporting workflow (creates alert + inspection task) | Train a defect classifier and set `ENABLE_DAMAGE_MODEL=true` and `DAMAGE_MODEL_PATH` |
+| **1D Retail Barcodes (EAN/UPC)** | Built-in OpenCV QR & barcode detectors | Install `pyzbar` for broader 1D barcode decoding accuracy |
+| **Demand Prediction** | Honest moving-average outflow estimate using actual inventory transactions | Connect live POS sales transactions for higher-confidence forecasts |
+
+---
+
+## Switching from SQLite to PostgreSQL
+
+Update `DATABASE_URL` in `.env`:
+
+```env
+DATABASE_URL="postgresql+psycopg2://username:password@localhost:5432/retailsight"
+```
+
+Install `psycopg2-binary` and restart the FastAPI backend — SQLAlchemy will create all tables automatically.
