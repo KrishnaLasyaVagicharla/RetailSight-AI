@@ -124,8 +124,8 @@ DATABASE_URL="postgresql://username:password@localhost:5432/retailsight"
 2. Create a new **Web Service** on Render connected to your repository:
    - **Root Directory:** `backend`
    - **Runtime:** Python 3
-   - **Build Command:** `pip install -r requirements.txt`
-   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+   - **Build Command:** `pip install -r requirements-render.txt`
+   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT --workers 1`
 3. Add private environment variables in Render (**Dashboard -> Environment**):
    - `ENVIRONMENT=production`
    - `DEBUG=false`

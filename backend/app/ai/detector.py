@@ -1,5 +1,6 @@
 """Object detection (YOLO + OpenCV shelf-region fallback) and shelf gap analysis."""
 from __future__ import annotations
+import importlib.util
 from pathlib import Path
 import time
 from typing import Any
@@ -14,12 +15,7 @@ _yolo_attempted = False
 
 
 def get_detector_status() -> dict[str, Any]:
-    has_ultralytics = False
-    try:
-        import ultralytics  # noqa: F401
-        has_ultralytics = True
-    except Exception:
-        has_ultralytics = False
+    has_ultralytics = importlib.util.find_spec("ultralytics") is not None
 
     custom_path = settings.YOLO_MODEL_PATH.strip()
     custom_exists = bool(custom_path and Path(custom_path).exists())

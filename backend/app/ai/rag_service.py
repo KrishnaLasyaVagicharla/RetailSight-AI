@@ -1,5 +1,6 @@
 """HuggingFace Sentence-Transformers + FAISS persistent RAG retrieval pipeline with honest NumPy/TF-IDF fallback."""
 from __future__ import annotations
+import importlib.util
 import json
 from pathlib import Path
 import time
@@ -90,20 +91,15 @@ def _transform_tfidf(query: str, vocab: dict[str, int], idf: np.ndarray) -> np.n
 
 
 def _check_native_rag_backends() -> tuple[bool, bool, str | None]:
-    st_ok = False
-    faiss_ok = False
-    err_msg = None
-    try:
-        import sentence_transformers  # noqa: F401
-        st_ok = True
-    except Exception as exc:
-        err_msg = f"sentence_transformers unavailable: {exc}"
-    try:
-        import faiss  # noqa: F401
-        faiss_ok = True
-    except Exception as exc:
-        err_msg = (f"{err_msg}; " if err_msg else "") + f"faiss unavailable: {exc}"
-    return st_ok, faiss_ok, err_msg
+    """Check availability via find_spec without importing torch/transformers/faiss on /health."""
+    st_ok = importlib.util.find_spec("sentence_transformers") is not None
+    faiss_ok = importlib.util.find_spec("faiss") is not None
+    missing: list[str] = []
+    if not st_ok:
+        missing.append("sentence_transformers unavailable")
+    if not faiss_ok:
+        missing.append("faiss unavailable")
+    return st_ok, faiss_ok, "; ".join(missing) if missing else None
 
 
 def get_rag_status() -> dict[str, Any]:
