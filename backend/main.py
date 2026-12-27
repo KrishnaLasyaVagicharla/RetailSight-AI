@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, File, Form, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.ai.detector import get_detector_status
@@ -110,15 +111,31 @@ for router in (
 @app.get("/api/health")
 def health_check():
     BACKEND_HEALTH_STATUS.set(1)
+    # TEMPORARY DIAGNOSTIC: verify live SQLAlchemy dialect & connectivity; remove after Render verification.
+    connection_ok = False
+    connection_error: str | None = None
+    try:
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        connection_ok = True
+    except Exception as exc:
+        connection_error = type(exc).__name__
+
+    db_info = {
+        "sqlite": "connected",
+        "engine": engine.dialect.name,
+        "connection_ok": connection_ok,
+        "mongodb": get_mongo_status(),
+    }
+    if connection_error:
+        db_info["connection_error"] = connection_error
+
     return {
         "status": "ok",
         "app": settings.APP_NAME,
         "tagline": "See. Detect. Analyze. Improve.",
         "environment": settings.ENVIRONMENT,
-        "database": {
-            "sqlite": "connected",
-            "mongodb": get_mongo_status(),
-        },
+        "database": db_info,
         "ai": {
             "provider": settings.active_ai_provider,
             "detector": get_detector_status()["active_engine"],
