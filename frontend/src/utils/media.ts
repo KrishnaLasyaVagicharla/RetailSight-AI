@@ -1,3 +1,5 @@
+import { buildApiUrl } from '../services/api';
+
 /**
  * Maps seeded DEMO inspection/detection paths to authentic local retail shelf & product photographs
  * in /images/* while ALWAYS preserving real user-uploaded images untouched.
@@ -17,7 +19,7 @@ export function resolveShelfImage(
     path.includes('demo_dairy');
 
   if (!isDemoPath) {
-    return { src: path, isStockDemoPhoto: false };
+    return { src: buildApiUrl(path), isStockDemoPhoto: false };
   }
 
   const lowerPath = path.toLowerCase();
@@ -48,7 +50,7 @@ export function resolveProductImage(
     path.includes('demo_dairy');
 
   if (path && !isDemoPath) {
-    return { src: path, isStockDemoPhoto: false };
+    return { src: buildApiUrl(path), isStockDemoPhoto: false };
   }
 
   const text = `${options?.label || ''} ${options?.category || ''}`.toLowerCase();

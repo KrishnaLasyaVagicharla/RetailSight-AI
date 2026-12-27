@@ -17,7 +17,7 @@ import {
   WifiOff,
   Edit3,
 } from 'lucide-react';
-import { api, getToken } from '../services/api';
+import { api, buildApiUrl, getToken } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import type { RealCCTVCamera, RealCCTVEvent, Shelf, Store } from '../types';
 import {
@@ -133,7 +133,7 @@ export const RealCCTVPanel: React.FC<RealCCTVPanelProps> = ({ employees, highlig
     const fetchSnap = async () => {
       try {
         const token = getToken();
-        const res = await fetch(`/api/real-cctv/cameras/${previewCam.id}/snapshot`, {
+        const res = await fetch(buildApiUrl(`/api/real-cctv/cameras/${previewCam.id}/snapshot`), {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
           cache: 'no-store',
         });

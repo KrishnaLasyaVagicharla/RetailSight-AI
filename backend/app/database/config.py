@@ -91,6 +91,8 @@ class Settings(BaseSettings):
 
     @model_validator(mode="after")
     def _sync_jwt_secret(self):
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = "postgresql://" + self.DATABASE_URL[len("postgres://"):]
         if self.JWT_SECRET_KEY and not self.SECRET_KEY.startswith("retailsight-dev-secret"):
             pass
         elif self.JWT_SECRET_KEY:

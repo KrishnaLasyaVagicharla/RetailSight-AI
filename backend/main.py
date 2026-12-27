@@ -52,7 +52,8 @@ async def lifespan(app: FastAPI):
     db = SessionLocal()
     try:
         seed_database(db)
-        cctv.ensure_demo_cctv_data(db)
+        if settings.SEED_DEMO_DATA:
+            cctv.ensure_demo_cctv_data(db)
     finally:
         db.close()
     BACKEND_HEALTH_STATUS.set(1)

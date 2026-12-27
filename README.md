@@ -80,15 +80,12 @@ npm --prefix frontend run dev
 
 Open: `http://localhost:5173`
 
-### 3. Seeded Demo Accounts (Local Evaluation)
+### 3. Demo Accounts & First-Time Setup
 
-| Role | Email | Password |
-| :--- | :--- | :--- |
-| Administrator | `admin@retailsight.ai` | `Admin@123` |
-| Employee (Telugu default) | `employee@retailsight.ai` | `Staff@123` |
-| Employee (Hindi default) | `priya@retailsight.ai` | `Staff@123` |
+When `SEED_DEMO_DATA=true` (local development default), RetailSight AI seeds sample stores, shelves, products, inspections, and evaluation user accounts (`admin@retailsight.ai`, `employee@retailsight.ai`, `priya@retailsight.ai`).
 
-> Disable seeding by setting `SEED_DEMO_DATA=false` in `.env` to use the first-time administrator setup wizard instead.
+- For security, demo passwords are not published in this README; see `backend/app/database/seed.py` for local evaluation credentials and change them immediately in any shared environment.
+- For production deployments, set `SEED_DEMO_DATA=false` in your environment variables and use the first-time administrator registration wizard on the login page.
 
 ---
 
@@ -112,7 +109,42 @@ RetailSight AI is transparent about every AI capability and never fabricates det
 Update `DATABASE_URL` in `.env`:
 
 ```env
-DATABASE_URL="postgresql+psycopg2://username:password@localhost:5432/retailsight"
+DATABASE_URL="postgresql://username:password@localhost:5432/retailsight"
 ```
 
-Install `psycopg2-binary` and restart the FastAPI backend — SQLAlchemy will create all tables automatically.
+`psycopg2-binary` is included in `backend/requirements.txt`. Restart the FastAPI backend and SQLAlchemy will create all tables automatically.
+
+---
+
+## Production Deployment (Render + Vercel)
+
+### 1. Deploy Backend & PostgreSQL on Render
+
+1. Create a **PostgreSQL** database on Render and copy its **Internal Database URL** (or External Database URL).
+2. Create a new **Web Service** on Render connected to your repository:
+   - **Root Directory:** `backend`
+   - **Runtime:** Python 3
+   - **Build Command:** `pip install -r requirements.txt`
+   - **Start Command:** `uvicorn main:app --host 0.0.0.0 --port $PORT`
+3. Add private environment variables in Render (**Dashboard -> Environment**):
+   - `ENVIRONMENT=production`
+   - `DEBUG=false`
+   - `DATABASE_URL=<your-render-postgres-url>`
+   - `SECRET_KEY=<long-random-secret-string>`
+   - `JWT_SECRET_KEY=<long-random-jwt-secret-string>`
+   - `CORS_ORIGINS=https://your-vercel-app.vercel.app`
+   - `SEED_DEMO_DATA=false` (recommended for production)
+   - `PASSWORD_RESET_URL_BASE=https://your-vercel-app.vercel.app`
+   - Optional AI/observability keys: `GROQ_API_KEY`, `GROQ_MODEL`, `GEMINI_API_KEY`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY`
+4. Verify the deployed backend health endpoint at `https://<your-render-service>.onrender.com/health`.
+
+### 2. Deploy Frontend on Vercel
+
+1. Import your repository in **Vercel** and configure the project:
+   - **Framework Preset:** Vite
+   - **Root Directory:** `frontend`
+   - **Build Command:** `npm run build`
+   - **Output Directory:** `dist`
+2. Add the environment variable in Vercel (**Settings -> Environment Variables**):
+   - `VITE_API_BASE_URL=https://<your-render-service>.onrender.com` (no trailing slash)
+3. Deploy the frontend, then copy your live Vercel URL (`https://your-app.vercel.app`) into `CORS_ORIGINS` on Render and redeploy/restart the Render service if needed.

@@ -1,4 +1,11 @@
-const API_BASE = '';
+export const API_BASE = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
+export function buildApiUrl(path: string): string {
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  return `${API_BASE}${path}`;
+}
 
 export function getToken(): string | null {
   return localStorage.getItem('rs_token');
@@ -41,7 +48,7 @@ export async function apiRequest<T = any>(
   if (token) {
     headers['Authorization'] = `Bearer ${token}`;
   }
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(buildApiUrl(path), {
     ...options,
     headers,
   });
@@ -65,7 +72,7 @@ export const api = {
 
 export async function downloadWithAuth(path: string, filename: string): Promise<void> {
   const token = getToken();
-  const res = await fetch(path, {
+  const res = await fetch(buildApiUrl(path), {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
   if (!res.ok) throw new Error('Download failed.');
