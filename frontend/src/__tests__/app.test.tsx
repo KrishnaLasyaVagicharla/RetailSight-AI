@@ -209,6 +209,25 @@ function makeFetchMock() {
         },
       ]);
     }
+    if (url.includes('/api/dashboard/user-activity')) {
+      return json({
+        total_registered_users: 5,
+        currently_active_users: 2,
+        total_successful_logins: 14,
+        peak_concurrent_users: 3,
+        inactivity_window_minutes: 5,
+        recent_logins: [
+          {
+            user_id: 1,
+            full_name: 'Ananya Rao (Admin)',
+            role: 'admin',
+            last_login_at: '2026-12-28T05:30:00Z',
+            last_seen_at: '2026-12-28T05:31:00Z',
+            is_currently_active: true,
+          },
+        ],
+      });
+    }
     if (url.includes('/api/dashboard')) {
       return json({
         summary: {
@@ -248,6 +267,23 @@ function makeFetchMock() {
           detector: { active_engine: 'opencv_fallback' },
           ocr: { active_engine: 'unavailable' },
           vlm: { active_provider: 'local', mode_label: 'Local Grounded Demo Mode' },
+        },
+        live_user_activity: {
+          total_registered_users: 5,
+          currently_active_users: 2,
+          total_successful_logins: 14,
+          peak_concurrent_users: 3,
+          inactivity_window_minutes: 5,
+          recent_logins: [
+            {
+              user_id: 1,
+              full_name: 'Ananya Rao (Admin)',
+              role: 'admin',
+              last_login_at: '2026-12-28T05:30:00Z',
+              last_seen_at: '2026-12-28T05:31:00Z',
+              is_currently_active: true,
+            },
+          ],
         },
       });
     }
@@ -933,5 +969,22 @@ describe('AI Assistant Markdown & Metadata Filtering', () => {
     fireEvent.click(screen.getByRole('button', { name: /forgot password\?/i }));
     await waitFor(() => expect(screen.getByText('Reset Your Password')).toBeInTheDocument());
     expect(screen.getByText('Email Delivery Not Configured')).toBeInTheDocument();
+  });
+
+  it('DashboardPage renders Admin Live User Activity section with stats and recent logins', async () => {
+    localStorage.setItem('rs_token', 'mock-jwt');
+    render(
+      <Providers>
+        <DashboardPage />
+      </Providers>
+    );
+
+    await waitFor(() => expect(screen.getByText('Live User Activity')).toBeInTheDocument());
+    expect(screen.getByText('Total Registered Users')).toBeInTheDocument();
+    expect(screen.getByText('Currently Active Users')).toBeInTheDocument();
+    expect(screen.getByText('Total Successful Logins')).toBeInTheDocument();
+    expect(screen.getByText('Peak Concurrent Users')).toBeInTheDocument();
+    expect(screen.getByText('Recent Login Activity')).toBeInTheDocument();
+    expect(screen.getByText('Ananya Rao (Admin)')).toBeInTheDocument();
   });
 });

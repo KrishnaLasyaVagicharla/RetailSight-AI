@@ -3,6 +3,7 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 from app.database.session import get_db
 from app.models.models import User
+from app.services.activity_service import touch_user_activity
 from app.utils.security import decode_access_token
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -47,6 +48,7 @@ def get_current_user(
             detail="Session invalidated due to a password change. Please sign in again.",
             headers={"WWW-Authenticate": "Bearer"},
         )
+    touch_user_activity(db, user)
     return user
 
 

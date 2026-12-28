@@ -247,6 +247,38 @@ BACKEND_HEALTH_STATUS = Gauge(
 )
 BACKEND_HEALTH_STATUS.set(1)
 
+# ── 8. User Activity ──────────────────────────────────────────────────────────
+
+REGISTERED_USERS_TOTAL = Gauge(
+    "retailsight_registered_users_total",
+    "Total registered user accounts",
+)
+
+ACTIVE_USERS_GAUGE = Gauge(
+    "retailsight_active_users",
+    "Currently active unique authenticated users within the inactivity window",
+)
+
+SUCCESSFUL_LOGINS_TOTAL = Counter(
+    "retailsight_successful_logins_total",
+    "Total successful user logins recorded by the backend",
+)
+
+PEAK_CONCURRENT_USERS_GAUGE = Gauge(
+    "retailsight_peak_concurrent_users",
+    "Peak concurrent active users observed",
+)
+
+
+def update_user_activity_metrics(
+    registered_users: int,
+    active_users: int,
+    peak_concurrent_users: int,
+) -> None:
+    REGISTERED_USERS_TOTAL.set(max(0, int(registered_users)))
+    ACTIVE_USERS_GAUGE.set(max(0, int(active_users)))
+    PEAK_CONCURRENT_USERS_GAUGE.set(max(0, int(peak_concurrent_users)))
+
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_admin
 from app.database.session import get_db
 from app.models.models import (
     Alert,
@@ -10,6 +10,7 @@ from app.models.models import (
     ShelfInspection,
     User,
 )
+from app.services.activity_service import get_live_user_activity
 from app.services.analytics_service import compute_analytics_bundle, compute_dashboard_summary
 from app.ai.detector import get_detector_status
 from app.ai.ocr_service import get_ocr_status
@@ -111,4 +112,13 @@ def get_dashboard(
             "ocr": get_ocr_status(),
             "vlm": get_ai_status(),
         },
+        "live_user_activity": get_live_user_activity(db) if current_user.role == "admin" else None,
     }
+
+
+@router.get("/user-activity")
+def get_admin_user_activity(
+    db: Session = Depends(get_db),
+    admin: User = Depends(require_admin),
+):
+    return get_live_user_activity(db)

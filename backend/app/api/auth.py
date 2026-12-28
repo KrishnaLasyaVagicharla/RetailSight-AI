@@ -19,6 +19,7 @@ from app.schemas.schemas import (
     UserRegister,
 )
 from app.utils.email_service import is_smtp_configured, send_password_reset_email
+from app.services.activity_service import record_successful_login
 from app.utils.security import create_access_token, hash_password, validate_password_strength, verify_password
 
 router = APIRouter(prefix="/api/auth", tags=["Authentication"])
@@ -222,6 +223,7 @@ def setup_first_admin(payload: UserRegister, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
+    record_successful_login(db, user)
     token = create_access_token(user.id, user.role, token_version=user.token_version)
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
@@ -244,6 +246,7 @@ def register(payload: UserRegister, db: Session = Depends(get_db)):
     db.add(user)
     db.commit()
     db.refresh(user)
+    record_successful_login(db, user)
     token = create_access_token(user.id, user.role, token_version=user.token_version)
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 
@@ -256,6 +259,7 @@ def login(payload: UserLogin, db: Session = Depends(get_db)):
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid email or password.")
     if not user.is_active:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Your account has been deactivated.")
+    record_successful_login(db, user)
     token = create_access_token(user.id, user.role, token_version=user.token_version)
     return TokenResponse(access_token=token, user=UserOut.model_validate(user))
 

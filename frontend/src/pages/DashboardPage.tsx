@@ -12,6 +12,10 @@ import {
   Cctv,
   Sparkles,
   Activity,
+  Users,
+  UserCheck,
+  LogIn,
+  TrendingUp,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -28,6 +32,7 @@ import {
   Bar,
 } from 'recharts';
 import { api } from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
 import { resolveShelfImage } from '../utils/media';
 import { Badge, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, LoadingSpinner, Notice, PageHeader, SafeImage } from '../components/UI';
@@ -35,17 +40,35 @@ import { Badge, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, 
 const PIE_COLORS = ['#7851A9', '#9B72CF', '#E11D48'];
 
 export const DashboardPage: React.FC = () => {
+  const { user } = useAuth();
   const { t } = useLanguage();
   const [data, setData] = useState<any>(null);
+  const [userActivity, setUserActivity] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
   useEffect(() => {
     api.get('/api/dashboard')
-      .then(setData)
+      .then((res) => {
+        setData(res);
+        if (res?.live_user_activity) {
+          setUserActivity(res.live_user_activity);
+        }
+      })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    const refreshActivity = () => {
+      api.get('/api/dashboard/user-activity')
+        .then((res) => setUserActivity(res))
+        .catch(() => {});
+    };
+    const timer = window.setInterval(refreshActivity, 30000);
+    return () => window.clearInterval(timer);
+  }, [user?.role]);
 
   if (loading) return <LoadingSpinner label={t('common.loading')} />;
   if (error) return <Notice variant="error" title="Failed to load dashboard">{error}</Notice>;
@@ -297,6 +320,86 @@ export const DashboardPage: React.FC = () => {
           </div>
         </Card>
       </div>
+      {/* Admin-only Live User Activity */}
+      {user?.role === 'admin' && userActivity && (
+        <Card className="mt-6">
+          <CardHeader
+            title="Live User Activity"
+            subtitle={`Real-time active users (${userActivity.inactivity_window_minutes || 5}-minute window) • Auto-refreshes every 30s`}
+            action={
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                Live
+              </span>
+            }
+          />
+          <div className="p-5 space-y-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="rounded-xl border border-[#E6D9F2] bg-[#F3EDF8]/50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-slate-600">Total Registered Users</span>
+                  <Users className="w-4 h-4 text-[#7851A9]" />
+                </div>
+                <p className="text-2xl font-bold text-[#4B286D]">{userActivity.total_registered_users}</p>
+              </div>
+              <div className="rounded-xl border border-[#E6D9F2] bg-[#F3EDF8]/50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-slate-600">Currently Active Users</span>
+                  <UserCheck className="w-4 h-4 text-emerald-600" />
+                </div>
+                <p className="text-2xl font-bold text-[#4B286D]">{userActivity.currently_active_users}</p>
+              </div>
+              <div className="rounded-xl border border-[#E6D9F2] bg-[#F3EDF8]/50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-slate-600">Total Successful Logins</span>
+                  <LogIn className="w-4 h-4 text-[#7851A9]" />
+                </div>
+                <p className="text-2xl font-bold text-[#4B286D]">{userActivity.total_successful_logins}</p>
+              </div>
+              <div className="rounded-xl border border-[#E6D9F2] bg-[#F3EDF8]/50 p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-medium text-slate-600">Peak Concurrent Users</span>
+                  <TrendingUp className="w-4 h-4 text-[#9B72CF]" />
+                </div>
+                <p className="text-2xl font-bold text-[#4B286D]">{userActivity.peak_concurrent_users}</p>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="text-xs font-semibold text-[#4B286D] uppercase tracking-wider mb-2.5">
+                Recent Login Activity
+              </h4>
+              {!userActivity.recent_logins || userActivity.recent_logins.length === 0 ? (
+                <EmptyState
+                  icon={<Users className="w-5 h-5" />}
+                  title="No login activity recorded yet"
+                  description="Authenticated user logins will appear here in real time."
+                />
+              ) : (
+                <div className="divide-y divide-[#E6D9F2]/70 rounded-xl border border-[#E6D9F2]">
+                  {userActivity.recent_logins.map((item: any) => (
+                    <div key={item.user_id} className="px-4 py-2.5 flex items-center justify-between gap-3 text-sm">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`w-2 h-2 rounded-full shrink-0 ${
+                            item.is_currently_active ? 'bg-emerald-500' : 'bg-slate-300'
+                          }`}
+                          title={item.is_currently_active ? 'Active within last 5 minutes' : 'Inactive'}
+                        />
+                        <span className="font-medium text-slate-900 truncate">{item.full_name}</span>
+                        <Badge variant={item.role === 'admin' ? 'purple' : 'slate'}>{item.role}</Badge>
+                      </div>
+                      <span className="text-xs text-slate-500 shrink-0">
+                        {item.last_login_at ? formatDateTime(item.last_login_at) : '—'}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </Card>
+      )}
     </div>
   );
 };

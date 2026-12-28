@@ -48,6 +48,8 @@ class User(Base):
     preferred_language = Column(String(20), default="en", nullable=False)  # en | hi | te
     token_version = Column(Integer, default=0, nullable=False)
     is_active = Column(Boolean, default=True, nullable=False)
+    last_login_at = Column(DateTime(timezone=True), nullable=True, index=True)
+    last_seen_at = Column(DateTime(timezone=True), nullable=True, index=True)
     created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
 
     store = relationship("Store", back_populates="users")
