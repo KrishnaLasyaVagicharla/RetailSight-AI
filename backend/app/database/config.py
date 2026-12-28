@@ -21,6 +21,7 @@ class Settings(BaseSettings):
     JWT_SECRET_KEY: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 720
     CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173"
+    METRICS_AUTH_TOKEN: str = ""
 
     # SQLite (default local fallback) & MongoDB
     DATABASE_URL: str = f"sqlite:///{(BACKEND_DIR / 'retailsight.db').as_posix()}"

@@ -134,3 +134,31 @@ def test_grafana_dashboard_json_is_valid():
         "7. LLM API Usage (Groq / Providers)",
     ):
         assert expected in titles
+
+
+def test_metrics_bearer_auth_enforcement(client, monkeypatch):
+    monkeypatch.setattr(settings, "METRICS_AUTH_TOKEN", "test-metrics-secret-token")
+
+    # Missing Authorization header -> 401
+    r_missing = client.get("/metrics")
+    assert r_missing.status_code == 401
+    assert "test-metrics-secret-token" not in r_missing.text
+
+    # Incorrect Bearer token -> 401
+    r_wrong = client.get("/metrics", headers={"Authorization": "Bearer wrong-token"})
+    assert r_wrong.status_code == 401
+    assert "test-metrics-secret-token" not in r_wrong.text
+
+    # Correct Bearer token -> 200 Prometheus text exposition format
+    r_ok = client.get("/metrics", headers={"Authorization": "Bearer test-metrics-secret-token"})
+    assert r_ok.status_code == 200
+    assert "text/plain" in r_ok.headers.get("content-type", "")
+    assert "retailsight_http_requests_total" in r_ok.text
+    assert "test-metrics-secret-token" not in r_ok.text
+
+
+def test_metrics_fails_closed_in_production_without_token(client, monkeypatch):
+    monkeypatch.setattr(settings, "ENVIRONMENT", "production")
+    monkeypatch.setattr(settings, "METRICS_AUTH_TOKEN", "")
+    r = client.get("/metrics")
+    assert r.status_code == 401

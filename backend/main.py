@@ -1,5 +1,6 @@
 from contextlib import asynccontextmanager
-from fastapi import Depends, FastAPI, File, Form, UploadFile
+import secrets
+from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, UploadFile, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
@@ -146,7 +147,20 @@ def health_check():
 
 
 @app.get("/metrics", include_in_schema=False)
-def prometheus_metrics():
+def prometheus_metrics(authorization: str | None = Header(default=None)):
+    expected = (settings.METRICS_AUTH_TOKEN or "").strip()
+    if expected or settings.ENVIRONMENT.lower() == "production":
+        scheme, _, token = (authorization or "").partition(" ")
+        if (
+            not expected
+            or scheme.lower() != "bearer"
+            or not secrets.compare_digest(token.strip(), expected)
+        ):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid or missing metrics bearer token",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
     return metrics_response()
 
 
