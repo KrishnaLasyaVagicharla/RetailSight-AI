@@ -3,9 +3,9 @@ import { CheckCircle2, Edit3, ScanBarcode, ScanSearch, Search, Upload, Video, Al
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../context/LanguageContext';
-import { resolveProductImage } from '../utils/media';
+import { resolveMediaUrl, resolveProductImage } from '../utils/media';
 import type { Detection, Product, ShelfInspection, Store } from '../types';
-import { Badge, Button, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, LoadingSpinner, Modal, Notice, PageHeader } from '../components/UI';
+import { Badge, Button, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, LoadingSpinner, Modal, Notice, PageHeader, SafeImage } from '../components/UI';
 
 export const ProductRecognitionPage: React.FC = () => {
   const { user } = useAuth();
@@ -227,13 +227,23 @@ export const ProductRecognitionPage: React.FC = () => {
                 {autoResult.original_image_path && (
                   <div>
                     <p className="text-[11px] font-semibold text-slate-600 mb-1">Original / Keyframe</p>
-                    <img src={autoResult.original_image_path} alt="Uploaded shelf keyframe" className="w-full h-56 object-contain rounded-lg bg-slate-100 border border-slate-200" />
+                    <SafeImage
+                      src={resolveMediaUrl(autoResult.original_image_path)}
+                      alt="Uploaded shelf keyframe"
+                      className="w-full h-56 object-contain rounded-lg bg-slate-100 border border-slate-200"
+                      fallbackClassName="w-full h-56 rounded-lg border border-slate-200"
+                    />
                   </div>
                 )}
                 {autoResult.annotated_image_path && (
                   <div>
                     <p className="text-[11px] font-semibold text-slate-600 mb-1">Annotated Detections &amp; Empty Gaps</p>
-                    <img src={autoResult.annotated_image_path} alt="Annotated shelf recognition" className="w-full h-56 object-contain rounded-lg bg-slate-100 border border-slate-200" />
+                    <SafeImage
+                      src={resolveMediaUrl(autoResult.annotated_image_path)}
+                      alt="Annotated shelf recognition"
+                      className="w-full h-56 object-contain rounded-lg bg-slate-100 border border-slate-200"
+                      fallbackClassName="w-full h-56 rounded-lg border border-slate-200"
+                    />
                   </div>
                 )}
               </div>
@@ -244,7 +254,12 @@ export const ProductRecognitionPage: React.FC = () => {
                   <div className="grid sm:grid-cols-3 gap-3">
                     {autoResult.metadata.video.frame_summaries.map((fs: any) => (
                       <div key={fs.index} className="rounded-lg border border-slate-200 bg-white overflow-hidden text-[11px]">
-                        <img src={fs.annotated_url || fs.image_url} alt={`Frame at ${fs.timestamp_sec}s`} className="w-full h-24 object-cover bg-slate-100" />
+                        <SafeImage
+                          src={resolveMediaUrl(fs.annotated_url || fs.image_url)}
+                          alt={`Frame at ${fs.timestamp_sec}s`}
+                          className="w-full h-24 object-cover bg-slate-100"
+                          fallbackClassName="w-full h-24"
+                        />
                         <div className="p-2 flex items-center justify-between">
                           <span>{fs.timestamp_sec}s {fs.is_primary ? '(Primary)' : ''}</span>
                           <Badge variant={conditionVariant(fs.condition_status)}>{fs.condition_status}</Badge>
@@ -435,7 +450,12 @@ export const ProductRecognitionPage: React.FC = () => {
               <div key={d.id} className="border border-slate-200 rounded-xl overflow-hidden bg-white flex flex-col">
                 <div className="aspect-[16/10] bg-slate-100 relative overflow-hidden">
                   {img.src && (
-                    <img src={img.src} alt={d.detected_label} className="w-full h-full object-cover" loading="lazy" />
+                    <SafeImage
+                      src={img.src}
+                      alt={d.detected_label}
+                      className="w-full h-full object-cover"
+                      fallbackClassName="w-full h-full"
+                    />
                   )}
                   <div className="absolute top-2 right-2 flex gap-1">
                     {img.isStockDemoPhoto && <Badge variant="purple">{t('common.demoPhoto')}</Badge>}

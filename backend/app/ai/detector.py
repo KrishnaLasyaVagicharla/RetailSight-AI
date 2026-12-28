@@ -7,7 +7,7 @@ from typing import Any
 import cv2
 import numpy as np
 from app.database.config import settings
-from app.utils.file_storage import ensure_storage_dirs, relative_upload_url
+from app.utils.file_storage import ensure_storage_dirs, persist_image_url
 
 _yolo_model = None
 _yolo_model_path = None
@@ -481,7 +481,7 @@ def analyze_shelf_image(
             if crop.size > 0:
                 crop_file = settings.upload_path / "crops" / f"{path.stem}{output_stem_suffix}_crop_{idx}.jpg"
                 cv2.imwrite(str(crop_file), crop)
-                det["crop_url"] = relative_upload_url(crop_file)
+                det["crop_url"] = persist_image_url(crop_file, subdir="crops")
 
                 crop_ocr = ""
                 if run_ocr and ocr_engine_used not in ("disabled", "unavailable") and idx < 8:
@@ -756,7 +756,7 @@ def analyze_shelf_image(
     return {
         "image_width": w,
         "image_height": h,
-        "annotated_image_url": relative_upload_url(annotated_path),
+        "annotated_image_url": persist_image_url(annotated_path, subdir="annotated"),
         "annotated_image_path": str(annotated_path),
         "detections": detections,
         "empty_regions": empty_regions,
@@ -845,7 +845,7 @@ def extract_representative_frames_from_video(video_path: str | Path, max_samples
             "timestamp_sec": item["timestamp_sec"],
             "sharpness_score": round(item["sharpness"], 2),
             "path": str(fpath),
-            "url": relative_upload_url(fpath),
+            "url": persist_image_url(fpath, subdir="originals"),
         })
 
     best = saved_frames[0]
@@ -899,7 +899,7 @@ def extract_key_frame_from_video(video_path: str | Path, max_frames: int = 5) ->
 
     return {
         "keyframe_path": str(frame_path),
-        "keyframe_url": relative_upload_url(frame_path),
+        "keyframe_url": persist_image_url(frame_path, subdir="originals"),
         "total_frames": total_frames,
         "sampled_frames": sampled_count,
         "fps": round(fps, 2),

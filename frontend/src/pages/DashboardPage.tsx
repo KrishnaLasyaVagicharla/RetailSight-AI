@@ -30,7 +30,7 @@ import {
 import { api } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
 import { resolveShelfImage } from '../utils/media';
-import { Badge, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, LoadingSpinner, Notice, PageHeader } from '../components/UI';
+import { Badge, Card, CardHeader, conditionVariant, EmptyState, formatDateTime, LoadingSpinner, Notice, PageHeader, SafeImage } from '../components/UI';
 
 const PIE_COLORS = ['#7851A9', '#9B72CF', '#E11D48'];
 
@@ -200,11 +200,11 @@ export const DashboardPage: React.FC = () => {
                   <div key={ins.id} className="px-5 py-3 flex items-center gap-3 hover:bg-slate-50/70 transition-colors">
                     {resolved.src && (
                       <div className="relative w-20 h-13 rounded-lg overflow-hidden border border-slate-200 shrink-0 bg-slate-100">
-                        <img
+                        <SafeImage
                           src={resolved.src}
                           alt={ins.shelf_name}
                           className="w-full h-full object-cover"
-                          loading="lazy"
+                          fallbackText=""
                         />
                       </div>
                     )}

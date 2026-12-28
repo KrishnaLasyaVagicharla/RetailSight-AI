@@ -6,7 +6,7 @@ from typing import Any
 import cv2
 import numpy as np
 from app.database.config import settings
-from app.utils.file_storage import ensure_storage_dirs, relative_upload_url
+from app.utils.file_storage import ensure_storage_dirs, persist_image_url
 
 
 def compare_shelf_images(
@@ -80,7 +80,7 @@ def compare_shelf_images(
     )
 
     return {
-        "diff_image_url": relative_upload_url(out_path),
+        "diff_image_url": persist_image_url(out_path, subdir="comparisons"),
         "count_delta": count_delta,
         "change_score": change_score,
         "condition_change": condition_change,

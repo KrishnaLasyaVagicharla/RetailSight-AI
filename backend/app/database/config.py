@@ -32,6 +32,12 @@ class Settings(BaseSettings):
     MAX_IMAGE_SIZE_MB: int = 15
     MAX_VIDEO_SIZE_MB: int = 100
 
+    # Cloudinary Persistent Media Storage (optional; falls back to local /uploads when unset)
+    CLOUDINARY_CLOUD_NAME: str = ""
+    CLOUDINARY_API_KEY: str = ""
+    CLOUDINARY_API_SECRET: str = ""
+    CLOUDINARY_FOLDER: str = "retailsight"
+
     # RAG: HuggingFace Embeddings & FAISS
     EMBEDDING_MODEL: str = "sentence-transformers/all-MiniLM-L6-v2"
     FAISS_INDEX_PATH: str = str(BACKEND_DIR / "faiss_index")
@@ -123,6 +129,14 @@ class Settings(BaseSettings):
         if not p.is_absolute():
             p = BACKEND_DIR / p
         return p
+
+    @property
+    def cloudinary_configured(self) -> bool:
+        return bool(
+            self.CLOUDINARY_CLOUD_NAME.strip()
+            and self.CLOUDINARY_API_KEY.strip()
+            and self.CLOUDINARY_API_SECRET.strip()
+        )
 
     @property
     def active_ai_provider(self) -> str:

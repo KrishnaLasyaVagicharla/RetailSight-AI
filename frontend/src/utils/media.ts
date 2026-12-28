@@ -1,6 +1,14 @@
 import { buildApiUrl } from '../services/api';
 
 /**
+ * Resolves any image path (Cloudinary HTTPS URL, local /uploads/... path, or static /images/... asset).
+ */
+export function resolveMediaUrl(path: string | null | undefined): string | null {
+  if (!path) return null;
+  return buildApiUrl(path);
+}
+
+/**
  * Maps seeded DEMO inspection/detection paths to authentic local retail shelf & product photographs
  * in /images/* while ALWAYS preserving real user-uploaded images untouched.
  */

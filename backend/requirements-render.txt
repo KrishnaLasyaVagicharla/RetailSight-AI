@@ -14,6 +14,7 @@ pyjwt>=2.9.0
 bcrypt>=4.2.0
 httpx>=0.27.2
 pillow>=10.4.0
+cloudinary>=1.41.0
 numpy>=2.0.0
 opencv-python-headless>=4.10.0
 reportlab>=4.2.5

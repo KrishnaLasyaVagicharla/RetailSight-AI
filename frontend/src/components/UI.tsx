@@ -1,5 +1,43 @@
-import React from 'react';
-import { Loader2, AlertCircle, CheckCircle2, Info, X } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Loader2, AlertCircle, CheckCircle2, Info, X, ImageOff } from 'lucide-react';
+
+export const SafeImage: React.FC<{
+  src: string | null | undefined;
+  alt: string;
+  className?: string;
+  fallbackClassName?: string;
+  fallbackText?: string;
+  loading?: 'lazy' | 'eager';
+}> = ({ src, alt, className = '', fallbackClassName = '', fallbackText = 'Image unavailable', loading = 'lazy' }) => {
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
+
+  if (!src || failed) {
+    return (
+      <div
+        className={`flex flex-col items-center justify-center text-center text-slate-400 bg-slate-100 ${fallbackClassName || className}`}
+        role="img"
+        aria-label={alt}
+      >
+        <ImageOff className="w-4 h-4 opacity-70" />
+        {fallbackText && <span className="text-[10px] text-slate-500 mt-0.5 px-1 truncate max-w-full">{fallbackText}</span>}
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      className={className}
+      loading={loading}
+      onError={() => setFailed(true)}
+    />
+  );
+};
 
 export const Card: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
   <div className={`bg-white rounded-xl border border-[#E6D9F2] shadow-sm ${className}`}>{children}</div>

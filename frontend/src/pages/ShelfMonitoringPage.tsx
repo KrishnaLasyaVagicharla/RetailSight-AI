@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { Camera, Upload, Video, StopCircle, ScanSearch, CheckCircle2, AlertTriangle, RefreshCw, Cctv } from 'lucide-react';
 import { api } from '../services/api';
 import { useLanguage } from '../context/LanguageContext';
-import { resolveShelfImage } from '../utils/media';
+import { resolveMediaUrl, resolveShelfImage } from '../utils/media';
 import type { Shelf, ShelfInspection, Store } from '../types';
-import { Badge, Button, Card, CardHeader, conditionVariant, formatDateTime, Notice, PageHeader } from '../components/UI';
+import { Badge, Button, Card, CardHeader, conditionVariant, formatDateTime, Notice, PageHeader, SafeImage } from '../components/UI';
 
 export const ShelfMonitoringPage: React.FC = () => {
   const { t } = useLanguage();
@@ -320,13 +320,23 @@ export const ShelfMonitoringPage: React.FC = () => {
                   <div>
                     <p className="text-xs font-semibold text-slate-600 mb-1.5">Original Image</p>
                     {activeResult.original_image_path && (
-                      <img src={activeResult.original_image_path} alt="Original shelf" className="w-full h-64 object-contain bg-slate-100 rounded-xl border border-slate-200" />
+                      <SafeImage
+                        src={resolveMediaUrl(activeResult.original_image_path)}
+                        alt="Original shelf"
+                        className="w-full h-64 object-contain bg-slate-100 rounded-xl border border-slate-200"
+                        fallbackClassName="w-full h-64 rounded-xl border border-slate-200"
+                      />
                     )}
                   </div>
                   <div>
                     <p className="text-xs font-semibold text-slate-600 mb-1.5">Analyzed Image (Bounding Boxes &amp; Gaps)</p>
                     {activeResult.annotated_image_path && (
-                      <img src={activeResult.annotated_image_path} alt="Annotated shelf" className="w-full h-64 object-contain bg-slate-100 rounded-xl border border-slate-200" />
+                      <SafeImage
+                        src={resolveMediaUrl(activeResult.annotated_image_path)}
+                        alt="Annotated shelf"
+                        className="w-full h-64 object-contain bg-slate-100 rounded-xl border border-slate-200"
+                        fallbackClassName="w-full h-64 rounded-xl border border-slate-200"
+                      />
                     )}
                   </div>
                 </div>
@@ -445,7 +455,13 @@ export const ShelfMonitoringPage: React.FC = () => {
                 <tr key={ins.id} onClick={() => openInspection(ins.id)} className="hover:bg-slate-50 cursor-pointer">
                   <td className="px-4 py-2.5">
                     {resolved.src && (
-                      <img src={resolved.src} alt={ins.shelf_name} className="w-20 h-12 object-cover rounded-md border border-slate-200 bg-slate-100" loading="lazy" />
+                      <SafeImage
+                        src={resolved.src}
+                        alt={ins.shelf_name}
+                        className="w-20 h-12 object-cover rounded-md border border-slate-200 bg-slate-100"
+                        fallbackClassName="w-20 h-12 rounded-md border border-slate-200"
+                        fallbackText=""
+                      />
                     )}
                   </td>
                   <td className="px-4 py-2.5">
